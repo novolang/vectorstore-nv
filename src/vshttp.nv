@@ -871,17 +871,10 @@ fn is_uuid_shape(s: Str) -> Bool []
 
 fn is_hex(s: Str) -> Bool []
     var ok = true
-    for ch in str.chars(s)
-        if not is_hex_digit(ch)
+    for i in 0..str.len(s)
+        if not ascii.is_hex_digit(str.byte_at_or(s, i, 0))
             ok = false
     ok
-
-fn is_hex_digit(ch: Str) -> Bool []
-    if ch >= "0" and ch <= "9"
-        return true
-    if ch >= "a" and ch <= "f"
-        return true
-    ch >= "A" and ch <= "F"
 
 // A UUID derived from the id's bytes.
 //
@@ -924,34 +917,15 @@ fn hex32(n: Int) -> Str []
     var x = n % 4294967296
     var i = 0
     while i < 8
-        out = nibble(x % 16) + out
+        out = str.from_byte(ascii.hex_digit(x, false)) + out
         x = x / 16
         i = i + 1
     out
 
-// One hex digit.
-fn nibble(d: Int) -> Str []
-    let digits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-                  "a", "b", "c", "d", "e", "f"]
-    list.get(digits, d % 16) ?? "0"
-
 // One hex digit forced into the 10xx range a UUID's variant field
 // holds.
 fn variant_of(ch: Str) -> Str []
-    nibble(8 + hex_value(ch) % 4)
-
-fn hex_value(ch: Str) -> Int []
-    match str.to_int(ch)
-        Some(n) => n
-        None    => hex_letter(ch)
-
-fn hex_letter(ch: Str) -> Int []
-    let letters = ["a", "b", "c", "d", "e", "f"]
-    var out = 10
-    for i in 0..6
-        if (list.get(letters, i) ?? "") == ch
-            out = 10 + i
-    out
+    str.from_byte(ascii.hex_digit(8 + ascii.hex_value(str.byte_at_or(ch, 0, 0)) % 4, false))
 
 // Whether a dialect can answer this query.
 //

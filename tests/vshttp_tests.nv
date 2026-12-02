@@ -903,8 +903,8 @@ fn test_what_qdrant_will_and_will_not_take_as_a_point_id() [io]
 
     test.case("the hash is built out of these pieces")
     test.assert(vshttp.hex32(255) == "000000ff")
-    test.assert_eq(vshttp.hex_value("7"), 7)
-    test.assert_eq(vshttp.hex_value("f"), 15)
+    test.assert(vshttp.variant_of("7") == "b")
+    test.assert(vshttp.variant_of("a") == "a")
     test.assert(vshttp.variant_of("0") == "8")
     test.assert(vshttp.variant_of("f") == "b")
     test.assert(vshttp.mix("a", 17) == vshttp.mix("a", 17))
